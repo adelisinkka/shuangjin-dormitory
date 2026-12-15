@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STVN3 · 霜进的个人宿舍 — 3D 交互漫游体验</title>
+  <link rel="stylesheet" href="/src/styles.css" />
+</head>
+<body>
+  <!-- 3D WebGL Canvas -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Floating 3D Hotspot Markers Layer -->
+  <div id="hotspots-layer"></div>
+
+  <!-- Title / Start Overlay -->
+  <div id="title-screen" class="overlay-screen">
+    <div class="title-bg"></div>
+    <div class="title-card">
+      <div class="badge">STVN3 · 星云学院</div>
+      <h1>霜进的个人宿舍</h1>
+      <p class="subtitle">可自由行走、开关门窗灯具、跨日期探索的 3D 场景交互体验</p>
+
+      <div class="date-select-grid">
+        <button class="date-card active" data-date="0903">
+          <span class="date-tag">9月3日 · 组队晨</span>
+          <span class="date-desc">晨光、掌机与小队讨论材料</span>
+        </button>
+        <button class="date-card" data-date="0904">
+          <span class="date-tag">9月4日 · 搬家日</span>
+          <span class="date-desc">五只纸箱、任务公告与临时椅</span>
+        </button>
+        <button class="date-card" data-date="0930">
+          <span class="date-tag">9月30日 · 夜窗</span>
+          <span class="date-desc">台灯、旧文件袋、回执与幽影</span>
+        </button>
+      </div>
+
+      <button id="btn-start" class="primary-btn">进入宿舍体验</button>
+
+      <div class="controls-hint-row">
+        <span><b>W A S D</b> 移动行走</span>
+        <span><b>拖动鼠标 / 锁定视角</b> 环顾四周</span>
+        <span><b>点击 / E</b> 互动道具与门窗</span>
+        <span><b>H</b> 显隐互动标记</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay" class="hidden">
+    <div class="loading-box">
+      <div class="loading-title" id="loading-title">正在加载宿舍场景…</div>
+      <div class="loading-bar-track">
+        <div class="loading-bar-fill" id="loading-bar-fill"></div>
+      </div>
+      <div class="loading-percent" id="loading-percent">0%</div>
+    </div>
+  </div>
+
+  <!-- In-Game HUD -->
+  <div id="hud" class="hidden">
+    <!-- Top Left: Location & Date Switcher -->
+    <div class="hud-top-left">
+      <div class="room-title">
+        <span class="star-icon">✦</span>
+        <div>
+          <div class="room-name">霜进的个人宿舍</div>
+          <div class="room-sub" id="hud-date-sub">9月30日 · 夜窗</div>
+        </div>
+      </div>
+      <div class="date-pills" id="date-pills">
+        <button class="pill" data-date="0903">9/03 组队</button>
+        <button class="pill" data-date="0904">9/04 搬家</button>
+        <button class="pill active" data-date="0930">9/30 夜窗</button>
+      </div>
+    </div>
+
+    <!-- Top Right: Journal, Pointer Lock, Audio, Minimap -->
+    <div class="hud-top-right">
+      <div class="top-actions">
+        <button id="btn-fps" class="hud-btn" title="进入第一人称鼠标锁定漫游 (Esc 退出)">
+          <span>🎯</span> 第一人称漫游
+        </button>
+        <button id="btn-journal" class="hud-btn">
+          <span>📖</span> 线索册 <b id="clue-count">0/7</b>
+        </button>
+        <button id="btn-hotspots" class="hud-btn active" title="显隐3D互动标记 (H)">
+          <span>✦</span> 标记
+        </button>
+        <button id="btn-mirrors" class="hud-btn" title="开启实时镜面反射（较耗性能）">
+          <span>🪞</span> 实时镜面
+        </button>
+        <button id="btn-mute" class="hud-btn" title="开关音效">🔊</button>
+      </div>
+      <div class="minimap-wrap" title="宿舍俯视平面图">
+        <canvas id="minimap" width="148" height="120"></canvas>
+        <div class="minimap-label">6.4m × 5.2m</div>
+      </div>
+      <div class="height-slider-wrap" title="拖动调节相机视线高度或选择预设视角">
+        <div class="height-header">
+          <span>视角高度</span>
+          <b id="height-value">1.63m</b>
+        </div>
+        <input type="range" id="camera-height-slider" min="0.18" max="2.25" step="0.01" value="1.63" />
+        <div class="preset-grid">
+          <button class="preset-btn active" data-preset="shuangjin">霜进 175cm</button>
+          <button class="preset-btn" data-preset="seated">坐姿视角</button>
+          <button class="preset-btn" data-preset="youying">幽影视角</button>
+          <button class="preset-btn" data-preset="wide">广角巡览</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center Crosshair & Interaction Prompt -->
+    <div id="crosshair"></div>
+    <div id="interact-prompt" class="hidden">
+      <span class="prompt-key">E / 点击</span>
+      <span class="prompt-label" id="prompt-label"></span>
+      <span class="prompt-hint" id="prompt-hint"></span>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden"></div>
+
+    <!-- Bottom Bar: Viewpoint Teleport & Quick Room Controls -->
+    <div class="hud-bottom">
+      <div class="bottom-group">
+        <span class="group-label">机位传送</span>
+        <div id="viewpoint-btns" class="btn-row"></div>
+      </div>
+      <div class="divider"></div>
+      <div class="bottom-group">
+        <span class="group-label">快捷操控</span>
+        <div class="btn-row">
+          <button class="mini-btn" data-ctrl="deskLamp">台灯</button>
+          <button class="mini-btn" data-ctrl="mainLight">主灯</button>
+          <button class="mini-btn" data-ctrl="curtains">窗帘</button>
+          <button class="mini-btn" data-ctrl="drawer">抽屉</button>
+          <button class="mini-btn" data-ctrl="bathDoor">卫浴门</button>
+          <button class="mini-btn" data-ctrl="showerDoor">淋浴门</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3D Prop Close-Up Inspector Modal -->
+  <div id="clue-modal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card inspect-card">
+      <button class="modal-close" id="clue-modal-close">✕</button>
+      <div class="modal-header-row">
+        <div>
+          <div class="modal-badge" id="clue-modal-date"></div>
+          <h2 id="clue-modal-title"></h2>
+        </div>
+        <div class="inspect-tabs hidden" id="inspect-tabs">
+          <button class="mini-btn on" id="tab-3d">3D 旋转检视</button>
+          <button class="mini-btn" id="tab-video">意念动画</button>
+        </div>
+      </div>
+      <div class="inspect-stage-wrap">
+        <div class="inspect-3d-canvas" id="inspect-3d-container"></div>
+        <div class="modal-media hidden" id="clue-modal-media"></div>
+        <div class="inspect-controls-overlay" id="inspect-controls-overlay">
+          <span>🖱️ 左键拖动 360° 旋转 · 滚轮放大细节</span>
+          <button class="mini-btn" id="btn-reset-inspect">重置视角</button>
+        </div>
+      </div>
+      <p id="clue-modal-desc"></p>
+      <div class="modal-footer">
+        <button class="primary-btn small" id="clue-modal-ok">放回原处</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clue Journal Drawer Modal -->
+  <div id="journal-modal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card journal-card">
+      <button class="modal-close" id="journal-close">✕</button>
+      <div class="modal-badge">STVN3 · 宿舍档案</div>
+      <h2>探索线索与记忆收集</h2>
+      <p class="journal-intro">在不同日期（9月3日、9月4日、9月30日）之间切换，在房间里走动并点击物品，收集完整宿舍记忆。</p>
+      <div id="journal-list" class="journal-list"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
