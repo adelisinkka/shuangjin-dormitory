@@ -1,3 +1,5 @@
+const assetBase = import.meta.env?.BASE_URL ?? '/';
+
 // Dates, camera viewpoints, interactive props, and 3D inspectable clues for STVN3 霜进的个人宿舍
 
 export const DATES = {
@@ -6,7 +8,7 @@ export const DATES = {
     label: '9月30日 · 夜窗',
     shortLabel: '9/30 夜窗',
     subtitle: '台灯、旧文件袋、回执与幽影',
-    glbUrl: `${import.meta.env.BASE_URL}assets/glb/C_0930_夜窗.glb`,
+    glbUrl: `${assetBase}assets/glb/C_0930_夜窗.glb`,
     isNight: true,
     ambientIntensity: 0.42,
     skyColor: 0x0b1326,
@@ -19,7 +21,7 @@ export const DATES = {
     label: '9月3日 · 组队晨',
     shortLabel: '9/03 组队',
     subtitle: '晨光、掌机与小队讨论材料',
-    glbUrl: `${import.meta.env.BASE_URL}assets/glb/A_0903_组队.glb`,
+    glbUrl: `${assetBase}assets/glb/A_0903_组队.glb`,
     isNight: false,
     ambientIntensity: 1.05,
     skyColor: 0xcfe2f5,
@@ -32,7 +34,7 @@ export const DATES = {
     label: '9月4日 · 搬家日',
     shortLabel: '9/04 搬家',
     subtitle: '五只搬家纸箱、任务公告与临时椅',
-    glbUrl: `${import.meta.env.BASE_URL}assets/glb/B_0904_搬家.glb`,
+    glbUrl: `${assetBase}assets/glb/B_0904_搬家.glb`,
     isNight: false,
     ambientIntensity: 1.0,
     skyColor: 0xd4e4f2,
@@ -60,8 +62,8 @@ export const CLUES = {
     summary: '伏在书桌右侧的小黑猫，拥有圆润脸型与金色虹膜。可 360° 拖动放大观察它的绒毛、胡须与前爪姿态，也可切换观看「抬爪与意念涟漪」动画。',
     inspectNode: '幽影  /  Munchkin',
     inspectOptions: { initialRotY: 0.2 },
-    image: `${import.meta.env.BASE_URL}assets/renders/06_幽影.png`,
-    video: `${import.meta.env.BASE_URL}assets/youying.mp4`,
+    image: `${assetBase}assets/renders/06_幽影.png`,
+    video: `${assetBase}assets/youying.mp4`,
   },
   receipt: {
     id: 'receipt',
@@ -70,7 +72,7 @@ export const CLUES = {
     summary: '抽屉里的《星云学院 STVN3 百层塔登记回执》写着「霜进 · 2020.09.30」。下层以两股捻绳封存的云岚国旧文件袋上，赫然写着旧名——「霜镜」。拖动旋转或放大即可细看文字与绳结细节。',
     inspectNode: 'C  文件组',
     inspectOptions: { topView: true },
-    image: `${import.meta.env.BASE_URL}assets/renders/05_霜镜与回执.png`,
+    image: `${assetBase}assets/renders/05_霜镜与回执.png`,
   },
   hourglass: {
     id: 'hourglass',
@@ -78,7 +80,7 @@ export const CLUES = {
     dateTag: '全日期',
     summary: '置于北窗书桌左侧书摞上的精致黄铜沙漏，细沙静静流淌，陪伴着深夜伏案的时光。',
     inspectNode: '黄铜沙漏',
-    image: `${import.meta.env.BASE_URL}assets/renders/04_九月三十日夜.png`,
+    image: `${assetBase}assets/renders/04_九月三十日夜.png`,
   },
   teacup: {
     id: 'teacup',
@@ -86,7 +88,7 @@ export const CLUES = {
     dateTag: '全日期',
     summary: '书桌最左端的深青描金瓷盏与白瓷托碟，台灯暖光映在茶汤表面。',
     inspectNode: '点金茶盏',
-    image: `${import.meta.env.BASE_URL}assets/renders/04_九月三十日夜.png`,
+    image: `${assetBase}assets/renders/04_九月三十日夜.png`,
   },
   notebook: {
     id: 'notebook',
@@ -95,7 +97,7 @@ export const CLUES = {
     summary: '摊开在书桌中央的训练笔记与金属水笔，刻意把右侧整片桌面完整留给了幽影。',
     inspectNode: '摊开的训练本',
     inspectOptions: { topView: true },
-    image: `${import.meta.env.BASE_URL}assets/renders/04_九月三十日夜.png`,
+    image: `${assetBase}assets/renders/04_九月三十日夜.png`,
   },
   armillary: {
     id: 'armillary',
@@ -103,7 +105,7 @@ export const CLUES = {
     dateTag: '全日期',
     summary: '摆放在双面书柜台面上的黄铜天球浑天仪，环圈交错，呼应星云学院的天文意象。',
     inspectNode: '案头 · 浑天仪',
-    image: `${import.meta.env.BASE_URL}assets/renders/19_床边与书架.png`,
+    image: `${assetBase}assets/renders/19_床边与书架.png`,
   },
   corkboard: {
     id: 'corkboard',
@@ -112,7 +114,7 @@ export const CLUES = {
     summary: '挂在北墙茶水台上方的软木记事板，钉着几张随手贴与学院日程便签。',
     inspectNode: '软木记事板',
     inspectOptions: { frontView: true },
-    image: `${import.meta.env.BASE_URL}assets/renders/01_九月三日晨.png`,
+    image: `${assetBase}assets/renders/01_九月三日晨.png`,
   },
   moonArt: {
     id: 'moonArt',
@@ -121,7 +123,7 @@ export const CLUES = {
     summary: '烟蓝色东墙上的立体层叠纸雕挂画，层峦与金箔圆月在暖光下呈现细腻起伏。',
     inspectNode: '月出 · 层叠纸雕与金箔',
     inspectOptions: { initialRotX: Math.PI / 2, frontView: true },
-    image: `${import.meta.env.BASE_URL}assets/renders/03a_小队讨论区.png`,
+    image: `${assetBase}assets/renders/03a_小队讨论区.png`,
   },
   eclipseClock: {
     id: 'eclipseClock',
@@ -130,7 +132,7 @@ export const CLUES = {
     summary: '挂在会客区东侧的月蚀主题艺术挂钟，黄铜指针与深色调盘面低调克制。',
     inspectNode: '月蚀 · 挂钟',
     inspectOptions: { frontView: true },
-    image: `${import.meta.env.BASE_URL}assets/renders/03a_小队讨论区.png`,
+    image: `${assetBase}assets/renders/03a_小队讨论区.png`,
   },
   teaTableJournal: {
     id: 'teaTableJournal',
@@ -139,7 +141,7 @@ export const CLUES = {
     summary: '胡桃木茶几上放置的皮面手帐、水笔与小队训练讨论册，记录着日常排程与战术备忘。',
     inspectNodes: ['手帐', '水笔.008', '训练册'],
     inspectOptions: { topView: true },
-    image: `${import.meta.env.BASE_URL}assets/renders/03a_小队讨论区.png`,
+    image: `${assetBase}assets/renders/03a_小队讨论区.png`,
   },
   freesia: {
     id: 'freesia',
@@ -147,7 +149,7 @@ export const CLUES = {
     dateTag: '全日期',
     summary: '玄关收纳台上插着一束淡雅的小苍兰，与藤条香氛、金脊藏书一同装点入户角落。',
     inspectNode: '小苍兰 · 迎客',
-    image: `${import.meta.env.BASE_URL}assets/renders/11_玄关与衣柜.png`,
+    image: `${assetBase}assets/renders/11_玄关与衣柜.png`,
   },
   alarmClock: {
     id: 'alarmClock',
@@ -155,7 +157,7 @@ export const CLUES = {
     dateTag: '全日期',
     summary: '摆放在单人床旁床头柜上的复古造型小闹钟，安静记录着学院作息。',
     inspectNode: '闹钟',
-    image: `${import.meta.env.BASE_URL}assets/renders/19_床边与书架.png`,
+    image: `${assetBase}assets/renders/19_床边与书架.png`,
   },
   bedDiffuser: {
     id: 'bedDiffuser',
@@ -163,7 +165,7 @@ export const CLUES = {
     dateTag: '全日期',
     summary: '置于床头木格栅架上的「晨露」扩香瓶，散发着清冷木质与微甜草木气息。',
     inspectNode: '晨露 · 香薰',
-    image: `${import.meta.env.BASE_URL}assets/renders/08_睡眠区.png`,
+    image: `${assetBase}assets/renders/08_睡眠区.png`,
   },
   bathBottles: {
     id: 'bathBottles',
@@ -171,7 +173,7 @@ export const CLUES = {
     dateTag: '全日期',
     summary: '嵌在墨绿竖纹瓷砖壁龛内的三支按压洗护瓶组，柔和的灯带从壁龛顶部垂落。',
     inspectNodes: ['日化瓶.005', '日化瓶.006', '日化瓶.007'],
-    image: `${import.meta.env.BASE_URL}assets/renders/09_干湿分离.png`,
+    image: `${assetBase}assets/renders/09_干湿分离.png`,
   },
   handheld: {
     id: 'handheld',
@@ -180,7 +182,7 @@ export const CLUES = {
     summary: '9月3日清晨留在胡桃木茶几上的掌机，见证了小队初聚组队的轻松片刻。',
     inspectNode: 'A  掌机',
     inspectOptions: { topView: true },
-    image: `${import.meta.env.BASE_URL}assets/renders/03a_小队讨论区.png`,
+    image: `${assetBase}assets/renders/03a_小队讨论区.png`,
   },
   notice: {
     id: 'notice',
@@ -189,7 +191,7 @@ export const CLUES = {
     summary: '9月4日搬家当天压在纸箱盖上的《任务公告》，纸角微翘，记录着学院下发的新任务。',
     inspectNode: '任务公告 0',
     inspectOptions: { topView: true },
-    image: `${import.meta.env.BASE_URL}assets/renders/07_搬家与公告.png`,
+    image: `${assetBase}assets/renders/07_搬家与公告.png`,
   },
   peonyVase: {
     id: 'peonyVase',
@@ -197,7 +199,7 @@ export const CLUES = {
     dateTag: '全日期',
     summary: '胡桃木茶几上的素瓷刻棱花器，插着盛放的重瓣珊瑚芍药与尤加利叶，为会客区添上一抹暖意。',
     inspectNode: '茶几 · 珊瑚芍药',
-    image: `${import.meta.env.BASE_URL}assets/renders/03a_小队讨论区.png`,
+    image: `${assetBase}assets/renders/03a_小队讨论区.png`,
   },
   deskPlant: {
     id: 'deskPlant',
@@ -205,7 +207,7 @@ export const CLUES = {
     dateTag: '全日期',
     summary: '摆在北窗光线正中的雾蓝陶盆绿植，叶片舒展，恰好隔开学习区与幽影的专属桌角。',
     inspectNode: '绿植 · 书桌',
-    image: `${import.meta.env.BASE_URL}assets/renders/04_九月三十日夜.png`,
+    image: `${assetBase}assets/renders/04_九月三十日夜.png`,
   },
   deskFolders: {
     id: 'deskFolders',
@@ -213,7 +215,7 @@ export const CLUES = {
     dateTag: '全日期',
     summary: '整齐排列在书桌最右端的五只立式硬壳文件夹，按色系分类收纳着星云学院的课程与任务档案。',
     inspectNodes: ['立式文件夹.005', '立式文件夹.006', '立式文件夹.007', '立式文件夹.008', '立式文件夹.009'],
-    image: `${import.meta.env.BASE_URL}assets/renders/04_九月三十日夜.png`,
+    image: `${assetBase}assets/renders/04_九月三十日夜.png`,
   },
   photoFrame: {
     id: 'photoFrame',
@@ -222,7 +224,7 @@ export const CLUES = {
     summary: '立在南墙高架上的金属细边相框，静静俯瞰着整个会客区。',
     inspectNode: '桌上相框',
     inspectOptions: { initialRotY: Math.PI, frontView: true },
-    image: `${import.meta.env.BASE_URL}assets/renders/11_玄关与衣柜.png`,
+    image: `${assetBase}assets/renders/11_玄关与衣柜.png`,
   },
   goldBooks: {
     id: 'goldBooks',
@@ -230,7 +232,7 @@ export const CLUES = {
     dateTag: '全日期',
     summary: '叠放在玄关收纳台上的四册烫金书脊精装典籍，与藤条香氛、小苍兰组成迎客端景。',
     inspectNodes: ['藏书 · 金脊.004', '藏书 · 金脊.005', '藏书 · 金脊.006', '藏书 · 金脊.007'],
-    image: `${import.meta.env.BASE_URL}assets/renders/11_玄关与衣柜.png`,
+    image: `${assetBase}assets/renders/11_玄关与衣柜.png`,
   },
   entryDiffuser: {
     id: 'entryDiffuser',
@@ -238,7 +240,7 @@ export const CLUES = {
     dateTag: '全日期',
     summary: '放在入户鞋柜上的琥珀色玻璃扩香瓶，一推开宿舍门就能闻到淡淡的木质冷香。',
     inspectNode: '玄关香氛',
-    image: `${import.meta.env.BASE_URL}assets/renders/11_玄关与衣柜.png`,
+    image: `${assetBase}assets/renders/11_玄关与衣柜.png`,
   },
   slippers: {
     id: 'slippers',
@@ -246,7 +248,7 @@ export const CLUES = {
     dateTag: '全日期',
     summary: '整齐摆在入户地毯旁的一对深色居家便鞋，透着主人一丝不苟的生活习惯。',
     inspectNodes: ['便鞋.002', '便鞋.003'],
-    image: `${import.meta.env.BASE_URL}assets/renders/11_玄关与衣柜.png`,
+    image: `${assetBase}assets/renders/11_玄关与衣柜.png`,
   },
   nightEssentials: {
     id: 'nightEssentials',
@@ -255,7 +257,7 @@ export const CLUES = {
     summary: '9月30日为幽影在东南角布置好的柔软猫垫、清水浅碗与盛满猫粮的食碗，细节满满。',
     inspectNode: '基础用品',
     inspectOptions: { topView: true },
-    image: `${import.meta.env.BASE_URL}assets/renders/01_九月三日晨.png`,
+    image: `${assetBase}assets/renders/01_九月三日晨.png`,
   },
   pumpkinCushion: {
     id: 'pumpkinCushion',
@@ -263,7 +265,7 @@ export const CLUES = {
     dateTag: '全日期',
     summary: '单人床头最亮眼的姜黄色手工褶皱南瓜抱枕，为冷灰蓝色的卧区注入温暖重心。',
     inspectNode: '姜黄色手褶靠垫',
-    image: `${import.meta.env.BASE_URL}assets/renders/08_睡眠区.png`,
+    image: `${assetBase}assets/renders/08_睡眠区.png`,
   },
   starOrbitArt: {
     id: 'starOrbitArt',
@@ -272,7 +274,7 @@ export const CLUES = {
     summary: '挂在床头木格栅上方的深蓝星图装饰画，由 77 个立体星点与金色轨道组件构成。',
     inspectNode: '星图 · 床头',
     inspectOptions: { frontView: true },
-    image: `${import.meta.env.BASE_URL}assets/renders/08_睡眠区.png`,
+    image: `${assetBase}assets/renders/08_睡眠区.png`,
   },
   westMoonArt: {
     id: 'westMoonArt',
@@ -281,7 +283,7 @@ export const CLUES = {
     summary: '挂在单人床侧西墙上的枫木框长幅挂画，以立体微星与月相圆缺记录夜空流转。',
     inspectNode: '西墙 · 日历与照片',
     inspectOptions: { frontView: true },
-    image: `${import.meta.env.BASE_URL}assets/renders/08_睡眠区.png`,
+    image: `${assetBase}assets/renders/08_睡眠区.png`,
   },
   bathCamellia: {
     id: 'bathCamellia',
@@ -289,7 +291,7 @@ export const CLUES = {
     dateTag: '全日期',
     summary: '静置在卫生间坐便器旁小台面上的素瓷刻棱白茶花束，清雅洁净。',
     inspectNode: '洗手间 · 白茶花',
-    image: `${import.meta.env.BASE_URL}assets/renders/09_干湿分离.png`,
+    image: `${assetBase}assets/renders/09_干湿分离.png`,
   },
   coffeeMug: {
     id: 'coffeeMug',
@@ -297,7 +299,7 @@ export const CLUES = {
     dateTag: '全日期',
     summary: '胡桃木茶几上配着木杯垫的哑光陶瓷马克杯，小队讨论时的常备饮具。',
     inspectNode: '马克杯.005',
-    image: `${import.meta.env.BASE_URL}assets/renders/03a_小队讨论区.png`,
+    image: `${assetBase}assets/renders/03a_小队讨论区.png`,
   },
 };
 

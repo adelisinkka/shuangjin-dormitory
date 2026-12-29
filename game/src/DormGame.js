@@ -1,3 +1,4 @@
+import { Collision } from './Collision.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
@@ -292,6 +293,7 @@ export class DormGame {
       (item) => !item.onlyDates || item.onlyDates.includes(dateId)
     );
 
+    this.collision = new Collision([this.currentModelGroup, this.corridorGroup], this.rig);
     // Apply spawn
     const sp = spawnOverride || cfg.defaultSpawn;
     this.teleportTo(sp, true);
@@ -945,17 +947,19 @@ export class DormGame {
   }
 
   teleportTo(vp, instant = false) {
+    if (!this.collision) return;
     const y = vp.y ?? this.player.baseEyeY;
     this.player.baseEyeY = y;
     this.cb.onHeightChange?.(y);
+    const {x,z} = this.collision.landing(vp);
     if (instant) {
-      this.player.pos.set(vp.x, y, vp.z);
+      this.player.pos.set(x, y, z);
       this.player.yaw = vp.yaw;
       this.player.pitch = vp.pitch;
       this.player.targetTeleport = null;
     } else {
       this.player.targetTeleport = {
-        pos: new THREE.Vector3(vp.x, y, vp.z),
+        pos: new THREE.Vector3(x, y, z),
         yaw: vp.yaw,
         pitch: vp.pitch,
       };
@@ -1213,40 +1217,18 @@ export class DormGame {
     return bestAnchor;
   }
 
-  _canMoveTo(nx, nz) {
-    // Outer room bounds
-    if (nx < -2.92 || nx > 2.92 || nz < -2.26 || nz > 2.38) return false;
-
-    // Bathroom wall X = -1.27 (for z >= 0.88)
-    const curX = this.player.pos.x;
-    const curZ = this.player.pos.z;
-    const crossingBathX = (curX >= -1.27 && nx < -1.27) || (curX < -1.27 && nx >= -1.27);
-    if (crossingBathX && nz >= 0.84) {
-      const inDoorway = nz >= 1.66 && nz <= 2.34;
-      if (!inDoorway || !this.state.bathDoorOpen) return false;
-    }
-
-    // Bathroom north wall Z = 0.88 (for x <= -1.22)
-    const crossingBathZ = (curZ <= 0.90 && nz > 0.90) || (curZ > 0.90 && nz <= 0.90);
-    if (crossingBathZ && nx <= -1.22) return false;
-
-    // Solid furniture footprints (gentle padding)
-    // Desk along north wall
-    if (nx > 0.25 && nx < 2.25 && nz < -1.52) return false;
-    // Sofa along east wall
-    if (nx > 2.18 && nz > -0.82 && nz < 1.25) return false;
-    // Bed in northwest corner
-    if (nx < -1.78 && nz < -0.45) return false;
-
-    return true;
-  }
-
   _updateMovement(dt) {
+    if (!this.collision) return;
     // Smooth teleport interpolation
     if (this.player.targetTeleport) {
       const t = this.player.targetTeleport;
       const k = 1 - Math.exp(-7 * dt);
-      this.player.pos.lerp(t.pos, k);
+      // Cut directly to the viewpoint when a wall or furniture blocks the glide.
+      const end = this.collision.landing(t.pos);
+      t.pos.set(end.x,t.pos.y,end.z);
+      const next = this.player.pos.clone().lerp(t.pos,k);
+      if (this.collision.clearPath(this.player.pos, next)) this.player.pos.copy(next);
+      else this.player.pos.copy(t.pos);
       // Shortest angle lerp for yaw
       let dyaw = ((t.yaw - this.player.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
       this.player.yaw += dyaw * k;
@@ -1277,19 +1259,14 @@ export class DormGame {
       const stepX = move.x * speed * dt;
       const stepZ = move.z * speed * dt;
 
-      let moved = false;
-      if (this._canMoveTo(this.player.pos.x + stepX, this.player.pos.z)) {
-        this.player.pos.x += stepX;
-        moved = true;
-      }
-      if (this._canMoveTo(this.player.pos.x, this.player.pos.z + stepZ)) {
-        this.player.pos.z += stepZ;
-        moved = true;
-      }
-
-      if (moved) {
-        this.player.walkPhase += dt * (speed > 2 ? 10.5 : 7.5);
-        this.player.stepAccum += dt * speed;
+      const {x,z} = this.player.pos;
+      this.collision.move(this.player.pos, stepX, stepZ);
+      const distance = Math.hypot(this.player.pos.x-x, this.player.pos.z-z);
+      if (distance < 0.00001) {
+        this.player.walkPhase *= 0.9;
+      } else {
+        this.player.walkPhase += distance * (speed > 2 ? 4.1 : 4.8);
+        this.player.stepAccum += distance;
         if (this.player.stepAccum > 0.72) {
           this.player.stepAccum = 0;
           const inBath = this.player.pos.x < -1.27 && this.player.pos.z > 0.9;
@@ -1552,6 +1529,7 @@ export class DormGame {
       this._updateMovement(dt);
     }
     this._updateRigAnimations(dt);
+    this.collision?.sync(this.player.pos);
     this._updateCameraAndHUD(dt);
     this.renderer.render(this.scene, this.camera);
   }
